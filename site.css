@@ -1660,15 +1660,7 @@ body {
     monospace;
   letter-spacing: 0.12em;
 }
-.console-mark {
-  display: inline-block;
-  width: 9px;
-  height: 9px;
-  margin-right: 9px;
-  border: 2px solid #54e4ef;
-  border-radius: 2px;
-  box-shadow: 0 0 10px rgba(84, 228, 239, 0.7);
-}
+
 .ops-live {
   color: #6ef2b6;
 }
