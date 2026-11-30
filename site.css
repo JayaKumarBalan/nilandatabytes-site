@@ -508,6 +508,37 @@ img {
   font: inherit;
   background: #fff;
 }
+.field select {
+  --select-arrow-color: #5d7285;
+  appearance: none;
+  padding-right: 44px;
+  background-image:
+    linear-gradient(
+      45deg,
+      transparent 50%,
+      var(--select-arrow-color) 50%
+    ),
+    linear-gradient(
+      135deg,
+      var(--select-arrow-color) 50%,
+      transparent 50%
+    );
+  background-repeat: no-repeat;
+  background-position:
+    calc(100% - 25px) 50%,
+    calc(100% - 20px) 50%;
+  background-size: 5px 5px;
+}
+.contact-list a.contact-whatsapp {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.whatsapp-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
 .field textarea {
   min-height: 120px;
   resize: vertical;
@@ -2626,9 +2657,12 @@ html[data-theme="dark"] .contact-list a { background: #0b2233; }
 html[data-theme="dark"] .field input,
 html[data-theme="dark"] .field select,
 html[data-theme="dark"] .field textarea {
-  background: #0b2233;
+  background-color: #0b2233;
   border-color: #24475c;
   color: var(--ink);
+}
+html[data-theme="dark"] .field select {
+  --select-arrow-color: #b9ccd8;
 }
 html[data-theme="dark"] .form-tech-option {
   background: #0b2233;
