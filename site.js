@@ -85,8 +85,6 @@ const pageRevealItems = document.querySelectorAll(
     ".cta-row > *",
     "#contact .contact-list",
     "#contact .form",
-    ".footer-grid > div",
-    ".footer-bottom",
   ].join(","),
 );
 if (

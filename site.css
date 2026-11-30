@@ -645,32 +645,80 @@ img {
   font-weight: 800;
 }
 .footer {
-  padding: 55px 0 25px;
-  background: #0d2537;
+  padding: 58px 0 24px;
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(39, 212, 229, 0.08), transparent 34%),
+    #0d2537;
   color: #c7d4dd;
+  border-top: 1px solid rgba(39, 212, 229, 0.45);
 }
 .footer-grid {
   display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr 1fr;
-  gap: 35px;
+  grid-template-columns: minmax(220px, 1.5fr) repeat(2, minmax(120px, 0.8fr)) minmax(220px, 1.2fr);
+  gap: clamp(28px, 5vw, 72px);
+  align-items: start;
 }
 .footer h4 {
-  color: #fff;
-  margin: 0 0 12px;
+  color: #58e4f3;
+  margin: 0 0 16px;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 .footer a {
   display: block;
-  margin: 7px 0;
+  width: fit-content;
+  max-width: 100%;
+  margin: 9px 0;
   color: #c7d4dd;
+  text-decoration: none;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+.footer a:hover {
+  color: #58e4f3;
+  transform: translateX(2px);
 }
 .footer .brand {
   color: #fff;
+  min-width: 0;
+}
+.footer .brand small {
+  display: block;
+  max-width: 280px;
+  margin-top: 8px;
+  color: #91a6b4;
+  font-size: 0.82rem;
+  line-height: 1.65;
+}
+.footer-contact-link {
+  display: flex !important;
+  align-items: center;
+  gap: 9px;
+  overflow-wrap: anywhere;
+}
+.footer-contact-link svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+  color: #58e4f3;
+}
+.footer-contact-link.linkedin-link svg {
+  fill: currentColor;
+  stroke: none;
+}
+.footer-contact-link span,
+.footer-contact-link {
+  min-width: 0;
 }
 .footer-bottom {
-  border-top: 1px solid #294255;
-  margin-top: 35px;
-  padding-top: 20px;
-  font-size: 0.85rem;
+  border-top: 1px solid rgba(145, 166, 180, 0.18);
+  margin-top: 42px;
+  font-size: 0.78rem;
   color: #91a6b4;
 }
 .reveal {
@@ -775,9 +823,14 @@ img {
     flex-direction: column;
   }
   .footer-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 30px 24px;
   }
-  .brand small {
+  .footer-grid > :first-child,
+  .footer-grid > :last-child {
+    grid-column: 1 / -1;
+  }
+  .site-header .brand small {
     display: none;
   }
 }
