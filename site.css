@@ -594,6 +594,9 @@ img {
   padding: 45px 0;
   border-top: 1px solid var(--line);
 }
+.story[id] {
+  scroll-margin-top: 6rem;
+}
 .story h2 {
   margin: 8px 0 10px;
 }
