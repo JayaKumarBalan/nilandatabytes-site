@@ -69,6 +69,59 @@ if (
   }
 }
 
+const pageRevealItems = document.querySelectorAll(
+  [
+    "main .page-hero .container > *",
+    ".proof .proof-item",
+    "main .section-head > *",
+    "#technologies .technology-tabs",
+    "#technologies .technology-card",
+    "main .grid > .card",
+    "main .detail-row",
+    "main .split > *",
+    "main .story",
+    ".logos > *",
+    ".quote",
+    ".cta-row > *",
+    "#contact .contact-list",
+    "#contact .form",
+    ".footer-grid > div",
+    ".footer-bottom",
+  ].join(","),
+);
+if (
+  pageRevealItems.length &&
+  "IntersectionObserver" in window &&
+  !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+) {
+  const revealIndexes = new Map();
+  pageRevealItems.forEach((item) => {
+    const revealGroup =
+      item.closest(
+        ".technology-panel, .technology-explorer, .page-hero .container, .detail-row, .split, .story, .grid, .logos, .section-head, .proof-row, .cta-row, .contact-list, .form, .footer-grid",
+      ) || item.closest("main > section, .footer");
+    const index = revealIndexes.get(revealGroup) || 0;
+    revealIndexes.set(revealGroup, index + 1);
+    item.classList.add("scroll-reveal");
+    item.style.setProperty(
+      "--scroll-reveal-delay",
+      `${Math.min(index * 90, 700)}ms`,
+    );
+  });
+
+  const pageRevealObserver = new IntersectionObserver(
+    (entries, observer) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-visible");
+        observer.unobserve(entry.target);
+      });
+    },
+    { threshold: 0.15, rootMargin: "0px 0px -5% 0px" },
+  );
+  pageRevealItems.forEach((item) => pageRevealObserver.observe(item));
+}
+
 document
   .querySelectorAll(".tech-mark")
   .forEach((mark) => mark.setAttribute("aria-hidden", "true"));

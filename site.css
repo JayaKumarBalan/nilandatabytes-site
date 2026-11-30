@@ -283,6 +283,79 @@ img {
   color: var(--muted);
   margin: 0 0 14px;
 }
+#services .grid.three > .card {
+  position: relative;
+  min-height: 215px;
+  overflow: hidden;
+  border: 1px solid rgba(15, 148, 136, 0.18);
+  background-image: linear-gradient(
+    145deg,
+    rgba(15, 148, 136, 0.035),
+    transparent 58%
+  );
+  box-shadow: 0 10px 28px rgba(16, 42, 67, 0.055);
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
+    translate 0.28s ease,
+    border-color 0.28s ease,
+    box-shadow 0.28s ease;
+  transition-delay:
+    var(--scroll-reveal-delay, 0ms),
+    var(--scroll-reveal-delay, 0ms),
+    0ms,
+    0ms,
+    0ms;
+}
+#services .grid.three > .card::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--teal),
+    rgba(15, 148, 136, 0.18) 72%,
+    transparent
+  );
+  content: "";
+}
+#services .grid.three > .card:hover {
+  translate: 0 -5px;
+  border-color: rgba(15, 148, 136, 0.4);
+  box-shadow: 0 18px 38px rgba(16, 42, 67, 0.12);
+}
+#services .grid.three > .card .icon {
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgba(15, 148, 136, 0.1);
+  background: linear-gradient(135deg, #e1f7f3, #eff9ff);
+}
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.75s ease,
+    transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--scroll-reveal-delay, 0ms);
+}
+.scroll-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.btn.scroll-reveal {
+  transition:
+    opacity 0.75s ease,
+    transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1),
+    background 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+  transition-delay:
+    var(--scroll-reveal-delay, 0ms),
+    var(--scroll-reveal-delay, 0ms),
+    0ms,
+    0ms,
+    0ms;
+}
 .icon {
   width: 45px;
   height: 45px;
@@ -1087,6 +1160,18 @@ body {
     transform 0.22s ease,
     border-color 0.22s ease,
     box-shadow 0.22s ease;
+}
+.technology-card.scroll-reveal {
+  transition:
+    opacity 0.75s ease,
+    transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 0.22s ease,
+    box-shadow 0.22s ease;
+  transition-delay:
+    var(--scroll-reveal-delay, 0ms),
+    var(--scroll-reveal-delay, 0ms),
+    0ms,
+    0ms;
 }
 .technology-card:hover {
   transform: translateY(-3px);
@@ -2409,6 +2494,16 @@ body.ai-open {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  #services .grid.three > .card,
+  .scroll-reveal,
+  .technology-card.scroll-reveal {
+    transition: none !important;
+    translate: none;
+  }
+  .scroll-reveal {
+    opacity: 1;
+    transform: none;
+  }
   .ai-drawer,
   .ai-drawer-overlay,
   .ai-guided-content,
