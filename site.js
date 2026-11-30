@@ -25,6 +25,49 @@ if (menu && nav) {
 document
   .querySelectorAll("[data-year]")
   .forEach((el) => (el.textContent = new Date().getFullYear()));
+//Animated counter
+const proofCounters = document.querySelectorAll("[data-count-up]");
+if (
+  proofCounters.length &&
+  !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+) {
+  const animateCounter = (counter) => {
+    const finalText = counter.textContent.trim();
+    const targets = finalText.match(/\d+/g)?.map(Number);
+    if (!targets) return;
+
+    const duration = 1400;
+    const startedAt = performance.now();
+    const update = (now) => {
+      const progress = Math.min((now - startedAt) / duration, 1);
+      const easedProgress = 1 - Math.pow(1 - progress, 3);
+      let index = 0;
+      counter.textContent = finalText.replace(/\d+/g, () =>
+        String(Math.round(targets[index++] * easedProgress)),
+      );
+
+      if (progress < 1) requestAnimationFrame(update);
+    };
+
+    requestAnimationFrame(update);
+  };
+
+  if ("IntersectionObserver" in window) {
+    const counterObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          counterObserver.unobserve(entry.target);
+          animateCounter(entry.target);
+        });
+      },
+      { threshold: 0.5 },
+    );
+    proofCounters.forEach((counter) => counterObserver.observe(counter));
+  } else {
+    proofCounters.forEach(animateCounter);
+  }
+}
 
 document
   .querySelectorAll(".tech-mark")
