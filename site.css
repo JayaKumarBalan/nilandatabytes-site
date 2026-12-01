@@ -567,12 +567,7 @@ img {
   font-size: clamp(2.6rem, 4.5vw, 4.5rem);
   max-width: 850px;
 }
-.breadcrumb {
-  color: var(--teal-dark);
-  font-weight: 700;
-  font-size: 0.9rem;
-  margin-bottom: 18px;
-}
+
 .detail-row {
   display: grid;
   grid-template-columns: 0.42fr 1fr;
@@ -3033,7 +3028,6 @@ html[data-theme="dark"] .nav-cta.interactive-cta:hover {
 }
 .page-hero h1 { color: #fff; }
 .page-hero .eyebrow { color: #58e4f3; }
-.page-hero .breadcrumb { color: #8ea8ba; }
 .page-hero .lead { color: #bdd0dc; }
 .page-hero .btn {
   background: #27d4e5;
