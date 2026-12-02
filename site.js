@@ -103,7 +103,7 @@ if (
     item.classList.add("scroll-reveal");
     item.style.setProperty(
       "--scroll-reveal-delay",
-      `${Math.min(index * 90, 700)}ms`,
+      `${Math.min(index * 50, 500)}ms`,
     );
   });
 

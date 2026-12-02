@@ -36,6 +36,28 @@
     <link rel="stylesheet" href="site.css" />
   </head>
   <body class="home">
+    <svg class="svg-filter-defs" aria-hidden="true" focusable="false">
+      <defs>
+        <filter id="case-art-icon-light" color-interpolation-filters="sRGB">
+          <feColorMatrix
+            type="matrix"
+            values="0 0 0 0 0
+                    0 0 0 0 0
+                    0 0 0 0 0
+                    0 0 0 1 0"
+          />
+        </filter>
+        <filter id="case-art-icon-dark" color-interpolation-filters="sRGB">
+          <feColorMatrix
+            type="matrix"
+            values="0 0 0 0 1
+                    0 0 0 0 1
+                    0 0 0 0 1
+                    0 0 0 1 0"
+          />
+        </filter>
+      </defs>
+    </svg>
     <header class="site-header">
       <div class="container nav-shell">
         <a class="brand" href="index.html"
@@ -710,7 +732,7 @@
               </div>
             </article>
             <article class="card case-card">
-              <div class="case-art">⚡</div>
+              <div class="case-art"><span class="case-art-icon">⚡</span></div>
               <div class="case-body">
                 <span class="tag">Performance</span>
                 <h3>60% faster response</h3>
