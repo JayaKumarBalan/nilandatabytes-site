@@ -2237,7 +2237,7 @@ body {
   letter-spacing: 0.08em;
 }
 #opsDescription {
-  min-height: 44px;
+  min-height: 4.5em;
   margin: 10px 0 16px;
   color: #86a0b2;
   font-size: 0.76rem;
@@ -2460,15 +2460,6 @@ body {
   font:
     700 0.48rem/1.2 ui-monospace,
     monospace;
-}
-.ops-dashboard.switching {
-  animation: dashboardSwitch 0.25s ease;
-}
-@keyframes dashboardSwitch {
-  50% {
-    opacity: 0.55;
-    transform: translateY(2px);
-  }
 }
 @media (max-width: 1050px) {
   .ops-console {

@@ -141,7 +141,12 @@ if (opsCenter) {
   const description = document.querySelector("#opsDescription");
   const kpi = document.querySelector("#opsKpi");
   const kpiLabel = document.querySelector("#opsKpiLabel");
+  const prefersReducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  );
   let selected = opsCenter.querySelector(".ops-service.active");
+  let visibleCapability = selected?.dataset.capability;
+  let dashboardTransition;
 
   const telemetryProfiles = {
     monitoring: [
@@ -177,6 +182,13 @@ if (opsCenter) {
   };
 
   function showCapability(service, commit = false) {
+    const capability = service.dataset.capability;
+    if (capability === visibleCapability) {
+      if (commit) selected = service;
+      return;
+    }
+
+    visibleCapability = capability;
     services.forEach((item) =>
       item.classList.toggle("active", item === service),
     );
@@ -184,11 +196,27 @@ if (opsCenter) {
     description.textContent = service.dataset.description;
     kpi.textContent = service.dataset.kpi;
     kpiLabel.textContent = service.dataset.label;
-    applyTelemetry(service.dataset.capability);
-    updateActivityLine(service.dataset.capability);
-    dashboard.classList.remove("switching");
-    void dashboard.offsetWidth;
-    dashboard.classList.add("switching");
+    applyTelemetry(capability);
+    updateActivityLine(capability);
+    if (
+      !prefersReducedMotion.matches &&
+      typeof dashboard.animate === "function"
+    ) {
+      dashboardTransition?.cancel();
+      dashboardTransition = dashboard.animate(
+        [
+          { opacity: 0.72, transform: "translateY(4px)" },
+          { opacity: 1, transform: "translateY(0)" },
+        ],
+        {
+          duration: 360,
+          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+        },
+      );
+      dashboardTransition.onfinish = () => {
+        dashboardTransition = undefined;
+      };
+    }
     if (commit) selected = service;
   }
 
@@ -214,9 +242,6 @@ if (opsCenter) {
   const metricThreeLabel = document.querySelector("#metricThreeLabel");
   const alertsValue = document.querySelector("#alertsValue");
   const alertsChange = document.querySelector("#alertsChange");
-  const prefersReducedMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)",
-  );
   const activityIcon = document.querySelector("#activityIcon");
   const activityCopy = document.querySelector("#activityCopy");
   const activityTitle = document.querySelector("#activityTitle");
