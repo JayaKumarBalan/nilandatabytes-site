@@ -77,6 +77,7 @@ const pageRevealItems = document.querySelectorAll(
     "#technologies .technology-tabs",
     "#technologies .technology-card",
     "main .grid > .card",
+    "main .service-item",
     "main .detail-row",
     "main .split > *",
     "main .story",
@@ -96,14 +97,21 @@ if (
   pageRevealItems.forEach((item) => {
     const revealGroup =
       item.closest(
-        ".technology-panel, .technology-explorer, .page-hero .container, .detail-row, .split, .story, .grid, .logos, .section-head, .proof-row, .cta-row, .contact-list, .form, .footer-grid",
+        ".technology-panel, .technology-explorer, .page-hero .container, .detail-row, .split, .story, .service-list, .grid, .logos, .section-head, .proof-row, .cta-row, .contact-list, .form, .footer-grid",
       ) || item.closest("main > section, .footer");
     const index = revealIndexes.get(revealGroup) || 0;
     revealIndexes.set(revealGroup, index + 1);
     item.classList.add("scroll-reveal");
+    if (item.matches(".split > :first-child, .approach-layout > :first-child")) {
+      item.classList.add("reveal-left");
+    } else if (item.matches(".split > :last-child, .approach-layout > :last-child")) {
+      item.classList.add("reveal-right");
+    } else if (item.matches(".technology-card, .logo-card, .proof-item")) {
+      item.classList.add("reveal-scale");
+    }
     item.style.setProperty(
       "--scroll-reveal-delay",
-      `${Math.min(index * 50, 500)}ms`,
+      `${Math.min(index * 55, 440)}ms`,
     );
   });
 
@@ -115,9 +123,67 @@ if (
         observer.unobserve(entry.target);
       });
     },
-    { threshold: 0.15, rootMargin: "0px 0px -5% 0px" },
+    { threshold: 0.12, rootMargin: "0px 0px -4% 0px" },
   );
   pageRevealItems.forEach((item) => pageRevealObserver.observe(item));
+}
+
+const siteHeader = document.querySelector(".site-header");
+const prefersReducedMotionGlobal = window.matchMedia(
+  "(prefers-reduced-motion: reduce)",
+);
+if (siteHeader || !prefersReducedMotionGlobal.matches) {
+  let progressBar = null;
+  if (!prefersReducedMotionGlobal.matches) {
+    progressBar = document.createElement("div");
+    progressBar.className = "scroll-progress";
+    progressBar.setAttribute("aria-hidden", "true");
+    document.body.appendChild(progressBar);
+  }
+
+  let scrollTicking = false;
+  const updateScrollEffects = () => {
+    scrollTicking = false;
+    const scrollY = window.scrollY || window.pageYOffset || 0;
+    if (siteHeader) {
+      siteHeader.classList.toggle("is-scrolled", scrollY > 16);
+    }
+    if (progressBar) {
+      const maxScroll =
+        document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = maxScroll > 0 ? Math.min(Math.max(scrollY / maxScroll, 0), 1) : 0;
+      document.documentElement.style.setProperty(
+        "--scroll-progress",
+        ratio.toFixed(4),
+      );
+    }
+  };
+
+  updateScrollEffects();
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (scrollTicking) return;
+      scrollTicking = true;
+      window.requestAnimationFrame(updateScrollEffects);
+    },
+    { passive: true },
+  );
+}
+
+if (
+  window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
+  !prefersReducedMotionGlobal.matches
+) {
+  document
+    .querySelectorAll(".card, .story, .technology-card")
+    .forEach((surface) => {
+      surface.addEventListener("pointermove", (event) => {
+        const rect = surface.getBoundingClientRect();
+        surface.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+        surface.style.setProperty("--my", `${event.clientY - rect.top}px`);
+      });
+    });
 }
 
 document
@@ -714,11 +780,18 @@ if (aiBriefTrigger && aiDrawer && aiOverlay) {
 
 // dark theme / light theme 
 const themeToggle = document.querySelector(".theme-toggle");
+const themeMeta = document.querySelector('meta[name="theme-color"]');
 if (themeToggle) {
   const root = document.documentElement;
 
   const applyTheme = (theme) => {
     root.setAttribute("data-theme", theme);
+    if (themeMeta) {
+      themeMeta.setAttribute(
+        "content",
+        theme === "dark" ? "#071522" : "#f6fbfb",
+      );
+    }
     themeToggle.setAttribute("aria-pressed", String(theme === "dark"));
     themeToggle.setAttribute(
       "aria-label",
