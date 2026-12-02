@@ -28,9 +28,19 @@
     <link rel="icon" href="logo.svg" />
     <script>
       (function () {
-        var t;
-        try { t = localStorage.getItem("nilan-theme"); } catch (e) {}
+        var t, seen;
+        try {
+          t = localStorage.getItem("nilan-theme");
+          seen = sessionStorage.getItem("nilan-intro-seen") === "1";
+        } catch (e) {}
         document.documentElement.setAttribute("data-theme", t === "dark" ? "dark" : "light");
+        if (
+          !seen &&
+          !window.location.hash &&
+          !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+        ) {
+          document.documentElement.classList.add("intro-active");
+        }
       })();
     </script>
     <link rel="stylesheet" href="site.css" />
@@ -90,6 +100,14 @@
         </button>
       </div>
     </header>
+    <div class="intro-splash" id="introSplash" aria-hidden="true">
+      <div class="intro-splash-card">
+        <img class="intro-splash-logo" src="logo.svg" alt="" />
+        <div class="intro-splash-copy">
+          <strong>Nilan DataBytes</strong>
+        </div>
+      </div>
+    </div>
     <main>
       <section class="hero hero-tech">
         <div class="hero-grid-lines" aria-hidden="true"></div>
@@ -600,7 +618,13 @@
           </div>
           <div class="grid three">
             <article class="card">
-              <span class="icon">DB</span>
+              <span class="icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <ellipse cx="12" cy="5.5" rx="7.5" ry="2.75" />
+                  <path d="M4.5 5.5v13c0 1.52 3.36 2.75 7.5 2.75s7.5-1.23 7.5-2.75v-13" />
+                  <path d="M4.5 12c0 1.52 3.36 2.75 7.5 2.75s7.5-1.23 7.5-2.75" />
+                </svg>
+              </span>
               <h3>Database Engineering</h3>
               <p>
                 Architecture, development and optimization for scalable,
@@ -616,7 +640,15 @@
               </p>
             </article>
             <article class="card">
-              <span class="icon">ETL</span>
+              <span class="icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="5" height="5" rx="1.2" />
+                  <rect x="3" y="15" width="5" height="5" rx="1.2" />
+                  <rect x="16" y="9.5" width="5" height="5" rx="1.2" />
+                  <path d="M8 6.5h3.5a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H8" />
+                  <path d="M13.5 12H16" />
+                </svg>
+              </span>
               <h3>ETL Architecture</h3>
               <p>
                 Design resilient pipelines with validation, observability and
@@ -624,7 +656,13 @@
               </p>
             </article>
             <article class="card">
-              <span class="icon">24</span>
+              <span class="icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                  <path d="M21 4.5v4.5h-4.5" />
+                  <path d="M12 7.5v4.5l3 1.75" />
+                </svg>
+              </span>
               <h3>Managed DBA</h3>
               <p>
                 Monitoring, backups, maintenance and operational support matched

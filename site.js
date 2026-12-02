@@ -822,3 +822,148 @@ if (themeToggle) {
     } catch (e) {}
   });
 }
+
+// Mark intro as seen when navigating via logo or visiting subpages so logo clicks never repeat it
+const markIntroSeen = () => {
+  try {
+    sessionStorage.setItem("nilan-intro-seen", "1");
+  } catch (e) {}
+};
+document.querySelectorAll(".brand").forEach((brandLink) => {
+  brandLink.addEventListener("click", markIntroSeen);
+});
+
+// Opening page logo splash with glassmorphism backdrop -> smoothly docks back into header logo on scroll
+const introSplash = document.querySelector("#introSplash");
+if (introSplash) {
+  const root = document.documentElement;
+  const splashLogo = introSplash.querySelector(".intro-splash-logo");
+  const headerLogo = document.querySelector(".site-header .brand img");
+  let dismissed = false;
+  let autoTimer = null;
+
+  const cleanupIntro = () => {
+    window.clearTimeout(autoTimer);
+    markIntroSeen();
+    root.classList.remove("intro-active", "intro-docking");
+    introSplash.hidden = true;
+    window.removeEventListener("scroll", onScrollDismiss);
+    window.removeEventListener("wheel", onWheelDismiss);
+    window.removeEventListener("touchmove", onTouchDismiss);
+    window.removeEventListener("keydown", onKeyDismiss);
+    introSplash.removeEventListener("click", dismissIntro);
+  };
+
+  function dismissIntro() {
+    if (dismissed) return;
+    dismissed = true;
+    window.clearTimeout(autoTimer);
+
+    if (
+      prefersReducedMotionGlobal.matches ||
+      !splashLogo ||
+      !headerLogo ||
+      typeof splashLogo.animate !== "function"
+    ) {
+      cleanupIntro();
+      return;
+    }
+
+    const fromRect = splashLogo.getBoundingClientRect();
+    const toRect = headerLogo.getBoundingClientRect();
+    const dx =
+      toRect.left + toRect.width / 2 - (fromRect.left + fromRect.width / 2);
+    const dy =
+      toRect.top + toRect.height / 2 - (fromRect.top + fromRect.height / 2);
+    const scale = fromRect.width > 0 ? toRect.width / fromRect.width : 0.5;
+
+    root.classList.add("intro-docking");
+    introSplash.classList.add("is-docking");
+
+    const logoAnim = splashLogo.animate(
+      [
+        { transform: "translate3d(0, 0, 0) scale(1)" },
+        { transform: `translate3d(${dx}px, ${dy}px, 0) scale(${scale})` },
+      ],
+      {
+        duration: 620,
+        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+        fill: "forwards",
+      },
+    );
+
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      cleanupIntro();
+    };
+    logoAnim.onfinish = finish;
+    window.setTimeout(finish, 700);
+  }
+
+  function onScrollDismiss() {
+    const y = Math.max(
+      window.scrollY || 0,
+      document.documentElement.scrollTop || 0,
+      document.body.scrollTop || 0,
+    );
+    if (y > 4) dismissIntro();
+  }
+
+  function onWheelDismiss(event) {
+    if (event.deltaY > 0) dismissIntro();
+  }
+
+  let touchStartY = null;
+  introSplash.addEventListener(
+    "touchstart",
+    (event) => {
+      touchStartY = event.touches?.[0]?.clientY ?? null;
+    },
+    { passive: true },
+  );
+
+  function onTouchDismiss(event) {
+    const currentY = event.touches?.[0]?.clientY;
+    if (
+      touchStartY !== null &&
+      typeof currentY === "number" &&
+      touchStartY - currentY > 8
+    ) {
+      dismissIntro();
+    }
+  }
+
+  function onKeyDismiss(event) {
+    if (
+      ["ArrowDown", "PageDown", " ", "Enter", "Escape"].includes(event.key)
+    ) {
+      dismissIntro();
+    }
+  }
+
+  const initialScroll = Math.max(
+    window.scrollY || 0,
+    document.documentElement.scrollTop || 0,
+    document.body.scrollTop || 0,
+  );
+
+  if (
+    !root.classList.contains("intro-active") ||
+    initialScroll > 12 ||
+    window.location.hash
+  ) {
+    cleanupIntro();
+  } else {
+    markIntroSeen();
+    window.addEventListener("scroll", onScrollDismiss, { passive: true });
+    window.addEventListener("wheel", onWheelDismiss, { passive: true });
+    window.addEventListener("touchmove", onTouchDismiss, { passive: true });
+    window.addEventListener("keydown", onKeyDismiss);
+    introSplash.addEventListener("click", dismissIntro);
+    autoTimer = window.setTimeout(dismissIntro, 900);
+  }
+} else {
+  markIntroSeen();
+}
