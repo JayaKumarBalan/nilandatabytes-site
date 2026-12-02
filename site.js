@@ -132,43 +132,48 @@ const siteHeader = document.querySelector(".site-header");
 const prefersReducedMotionGlobal = window.matchMedia(
   "(prefers-reduced-motion: reduce)",
 );
-if (siteHeader || !prefersReducedMotionGlobal.matches) {
-  let progressBar = null;
-  if (!prefersReducedMotionGlobal.matches) {
-    progressBar = document.createElement("div");
-    progressBar.className = "scroll-progress";
-    progressBar.setAttribute("aria-hidden", "true");
-    document.body.appendChild(progressBar);
-  }
+{
+  const progressBar = document.createElement("div");
+  progressBar.className = "scroll-progress";
+  progressBar.setAttribute("aria-hidden", "true");
+  document.body.appendChild(progressBar);
 
   let scrollTicking = false;
   const updateScrollEffects = () => {
     scrollTicking = false;
-    const scrollY = window.scrollY || window.pageYOffset || 0;
+    const scrollY = Math.max(
+      window.scrollY || 0,
+      document.documentElement.scrollTop || 0,
+      document.body.scrollTop || 0,
+    );
     if (siteHeader) {
       siteHeader.classList.toggle("is-scrolled", scrollY > 16);
     }
-    if (progressBar) {
-      const maxScroll =
-        document.documentElement.scrollHeight - window.innerHeight;
-      const ratio = maxScroll > 0 ? Math.min(Math.max(scrollY / maxScroll, 0), 1) : 0;
-      document.documentElement.style.setProperty(
-        "--scroll-progress",
-        ratio.toFixed(4),
-      );
-    }
+    const docHeight = Math.max(
+      document.documentElement.scrollHeight || 0,
+      document.body.scrollHeight || 0,
+    );
+    const viewHeight =
+      document.documentElement.clientHeight || window.innerHeight || 0;
+    const maxScroll = docHeight - viewHeight;
+    const ratio =
+      maxScroll > 0 ? Math.min(Math.max(scrollY / maxScroll, 0), 1) : 0;
+    const value = ratio.toFixed(4);
+    document.documentElement.style.setProperty("--scroll-progress", value);
+    progressBar.style.transform = `scaleX(${value})`;
+  };
+
+  const scheduleScrollUpdate = () => {
+    if (scrollTicking) return;
+    scrollTicking = true;
+    window.requestAnimationFrame(updateScrollEffects);
   };
 
   updateScrollEffects();
-  window.addEventListener(
-    "scroll",
-    () => {
-      if (scrollTicking) return;
-      scrollTicking = true;
-      window.requestAnimationFrame(updateScrollEffects);
-    },
-    { passive: true },
-  );
+  window.addEventListener("scroll", scheduleScrollUpdate, { passive: true });
+  document.addEventListener("scroll", scheduleScrollUpdate, { passive: true });
+  window.addEventListener("resize", scheduleScrollUpdate, { passive: true });
+  window.addEventListener("load", updateScrollEffects);
 }
 
 if (
@@ -270,13 +275,10 @@ if (opsCenter) {
     ) {
       dashboardTransition?.cancel();
       dashboardTransition = dashboard.animate(
-        [
-          { opacity: 0.72, transform: "translateY(4px)" },
-          { opacity: 1, transform: "translateY(0)" },
-        ],
+        [{ opacity: 0.86 }, { opacity: 1 }],
         {
-          duration: 360,
-          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+          duration: 180,
+          easing: "ease-out",
         },
       );
       dashboardTransition.onfinish = () => {
@@ -287,11 +289,17 @@ if (opsCenter) {
   }
 
   services.forEach((service) => {
-    service.addEventListener("pointerenter", () => showCapability(service));
+    service.addEventListener("pointerenter", (event) => {
+      if (event.pointerType === "touch") return;
+      showCapability(service);
+    });
     service.addEventListener("focus", () => showCapability(service));
     service.addEventListener("click", () => showCapability(service, true));
   });
-  opsCenter.addEventListener("pointerleave", () => showCapability(selected));
+  opsCenter.addEventListener("pointerleave", (event) => {
+    if (event.pointerType === "touch") return;
+    showCapability(selected);
+  });
   opsCenter.addEventListener("focusout", (event) => {
     if (!opsCenter.contains(event.relatedTarget)) showCapability(selected);
   });
@@ -789,7 +797,7 @@ if (themeToggle) {
     if (themeMeta) {
       themeMeta.setAttribute(
         "content",
-        theme === "dark" ? "#071522" : "#f6fbfb",
+        theme === "dark" ? "#101518" : "#f4f6f7",
       );
     }
     themeToggle.setAttribute("aria-pressed", String(theme === "dark"));
@@ -803,7 +811,12 @@ if (themeToggle) {
 
   themeToggle.addEventListener("click", () => {
     const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    root.classList.add("theme-switching");
     applyTheme(next);
+    void root.offsetHeight;
+    window.requestAnimationFrame(() => {
+      root.classList.remove("theme-switching");
+    });
     try {
       localStorage.setItem("nilan-theme", next);
     } catch (e) {}
