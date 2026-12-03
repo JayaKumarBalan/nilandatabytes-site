@@ -40,6 +40,10 @@
           !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
         ) {
           document.documentElement.classList.add("intro-active");
+          // Keep the splash from persisting if site.js fails to load.
+          window.setTimeout(function () {
+            document.documentElement.classList.remove("intro-active", "intro-docking");
+          }, 5000);
         }
       })();
     </script>
