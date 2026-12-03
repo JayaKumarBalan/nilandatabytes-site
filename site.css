@@ -1013,6 +1013,9 @@ img {
     display: none;
     position: absolute;
     top: 76px;
+    max-height: calc(100vh - 76px);
+    max-height: calc(100dvh - 76px);
+    overflow-y: auto;
     left: 20px;
     right: 20px;
     flex-direction: column;
