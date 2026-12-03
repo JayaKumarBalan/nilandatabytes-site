@@ -5443,3 +5443,11 @@ html[data-theme="dark"] .intro-splash-copy strong {
     display: none !important;
   }
 }
+@media print {
+  .scroll-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
+  }
+}
