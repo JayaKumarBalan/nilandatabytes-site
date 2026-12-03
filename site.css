@@ -32,6 +32,33 @@ a {
   color: inherit;
   text-decoration: none;
 }
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 1200;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--teal-dark);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 700;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  transform: translateY(-200%);
+  transition: transform 0.16s ease;
+}
+.skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+html[data-theme="dark"] .skip-link {
+  background: var(--dark-cyan);
+  color: #0b1419;
+}
+html[data-theme="dark"] .skip-link:focus-visible {
+  outline-color: #0b1419;
+}
 img {
   max-width: 100%;
   display: block;
@@ -72,8 +99,8 @@ img {
 .brand small {
   display: block;
   color: var(--muted);
-  font-size: 0.68rem;
-  line-height: 1.2;
+  font-size: 0.75rem;
+  line-height: 1.25;
 }
 .main-nav {
   display: flex;
@@ -406,7 +433,7 @@ img {
   border-radius: 99px;
   background: #edf4ff;
   color: #315fae;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.07em;
@@ -431,6 +458,8 @@ img {
     box-shadow 0.25s ease;
 }
 .logo-card img {
+  width: auto;
+  height: auto;
   max-height: 42px;
 }
 .quote {
@@ -908,7 +937,7 @@ img {
 .story-specs dt {
   margin-bottom: 4px;
   color: var(--muted);
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -933,10 +962,11 @@ img {
   gap: clamp(28px, 5vw, 72px);
   align-items: start;
 }
+.footer h2,
 .footer h4 {
   color: #58e4f3;
   margin: 0 0 16px;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -1239,7 +1269,7 @@ button,
   font-size: 1.22rem;
 }
 .brand small {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 .site-header {
   padding: 10px 0;
@@ -1507,7 +1537,7 @@ button,
   align-items: center;
   margin: 0 0 14px;
   color: #71dce8;
-  font-size: 0.74rem;
+  font-size: 0.78rem;
   font-weight: 700;
 }
 .view-tech-link:hover span {
@@ -1637,8 +1667,8 @@ button,
 }
 .technology-card small {
   margin-top: 2px;
-  color: #7895a6;
-  font-size: 0.7rem;
+  color: #8ba8b8;
+  font-size: 0.75rem;
 }
 @keyframes technologyReveal {
   from {
@@ -2252,7 +2282,10 @@ button,
     rgba(32, 188, 207, 0.03)
   );
   color: #fff;
-  outline: none;
+}
+.ops-service:focus-visible {
+  outline: 2px solid #5ce7f2;
+  outline-offset: -2px;
 }
 .service-icon {
   display: grid;
@@ -2264,7 +2297,7 @@ button,
   background: rgba(32, 188, 207, 0.08);
   color: #5ce7f2;
   font:
-    800 0.68rem/1 ui-monospace,
+    800 0.72rem/1 ui-monospace,
     monospace;
 }
 .ops-service b,
@@ -2272,12 +2305,12 @@ button,
   display: block;
 }
 .ops-service b {
-  font-size: 0.74rem;
+  font-size: 0.78rem;
 }
 .ops-service small {
   margin-top: 2px;
-  color: #648397;
-  font-size: 0.6rem;
+  color: #829eb0;
+  font-size: 0.7rem;
 }
 .ops-dashboard {
   padding: 22px 24px 18px;
@@ -2425,9 +2458,9 @@ button,
   font-size: 1.55rem;
 }
 .ops-kpi span {
-  max-width: 85px;
-  color: #65879c;
-  font-size: 0.6rem;
+  max-width: 96px;
+  color: #85a1b3;
+  font-size: 0.72rem;
   line-height: 1.35;
 }
 .health-grid {
@@ -2464,16 +2497,16 @@ button,
   display: block;
 }
 .health-grid span {
-  color: #68879a;
-  font-size: 0.58rem;
+  color: #85a1b3;
+  font-size: 0.7rem;
 }
 .health-grid strong {
   margin: 3px 0;
   color: #fff;
-  font-size: 0.88rem;
+  font-size: 0.92rem;
 }
 .health-grid small {
-  font-size: 0.55rem;
+  font-size: 0.68rem;
 }
 .good {
   color: #5beab0;
@@ -2503,16 +2536,16 @@ button,
 }
 .activity-line b {
   color: #d8e9ef;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
 }
 .activity-line small {
-  color: #648397;
-  font-size: 0.57rem;
+  color: #829eb0;
+  font-size: 0.7rem;
 }
 .activity-line time {
   color: #5beab0;
   font:
-    700 0.54rem/1 ui-monospace,
+    700 0.68rem/1 ui-monospace,
     monospace;
 }
 .training-tech-list {
@@ -2716,7 +2749,10 @@ body.ai-open {
 .ai-close:focus-visible {
   border-color: #5ce4ef;
   color: #fff;
-  outline: none;
+}
+.ai-close:focus-visible {
+  outline: 2px solid #5ce4ef;
+  outline-offset: 2px;
 }
 .ai-drawer-body {
   overflow-y: auto;
@@ -2824,8 +2860,8 @@ body.ai-open {
 .ai-metrics span {
   display: block;
   margin-top: 4px;
-  color: #7895a7;
-  font-size: 0.68rem;
+  color: #93adbd;
+  font-size: 0.75rem;
   line-height: 1.4;
 }
 .ai-question h3 {
@@ -2851,7 +2887,7 @@ body.ai-open {
   border-radius: 10px;
   background: rgba(8, 29, 44, 0.7);
   color: #bdd0da;
-  font: 600 0.73rem/1.3 inherit;
+  font: 600 0.78rem/1.3 inherit;
   text-align: left;
   cursor: pointer;
   transition: 0.2s ease;
@@ -2872,7 +2908,10 @@ body.ai-open {
   background: rgba(22, 102, 119, 0.25);
   color: #fff;
   transform: translateY(-1px);
-  outline: none;
+}
+.ai-options button:focus-visible {
+  outline: 2px solid #5ce4ef;
+  outline-offset: 2px;
 }
 .ai-recommendation {
   margin-top: 16px;
@@ -2920,8 +2959,8 @@ body.ai-open {
   gap: 10px;
   padding: 12px 22px;
   border-top: 1px solid rgba(82, 225, 242, 0.13);
-  color: #5f7c8e;
-  font-size: 0.58rem;
+  color: #8ea7b8;
+  font-size: 0.75rem;
 }
 .ai-drawer-footer i {
   display: inline-block;
@@ -3015,7 +3054,10 @@ body.ai-open {
 .theme-toggle:focus-visible {
   border-color: var(--teal);
   color: var(--teal-dark);
-  outline: none;
+}
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
 }
 .theme-toggle svg {
   width: 20px;
@@ -3229,6 +3271,14 @@ html[data-theme="light"] .menu:hover,
 html[data-theme="light"] .menu:focus-visible {
   border-color: var(--pine);
   color: var(--pine);
+}
+html[data-theme="light"] .theme-toggle:focus-visible,
+html[data-theme="light"] .menu:focus-visible,
+html[data-theme="light"] .ops-service:focus-visible,
+html[data-theme="light"] .ai-close:focus-visible,
+html[data-theme="light"] .ai-options button:focus-visible {
+  outline: 2px solid var(--pine);
+  outline-offset: 2px;
 }
 html[data-theme="light"] .nav-cta.interactive-cta {
   border: 1.5px solid var(--pine);
@@ -3880,6 +3930,7 @@ html[data-theme="light"] .footer {
   color: #36494b;
   border-top: 1px solid rgba(27, 77, 74, 0.22);
 }
+html[data-theme="light"] .footer h2,
 html[data-theme="light"] .footer h4 {
   color: var(--pine);
 }
@@ -4123,7 +4174,7 @@ html[data-theme="light"] .split img {
 .trainer-meta dt {
   margin-bottom: 3px;
   color: var(--muted);
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -4357,6 +4408,15 @@ html[data-theme="dark"] .menu:hover,
 html[data-theme="dark"] .menu:focus-visible {
   border-color: var(--dark-cyan);
   color: var(--dark-cyan);
+}
+html[data-theme="dark"] .theme-toggle:focus-visible,
+html[data-theme="dark"] .home .theme-toggle:focus-visible,
+html[data-theme="dark"] .menu:focus-visible,
+html[data-theme="dark"] .ops-service:focus-visible,
+html[data-theme="dark"] .ai-close:focus-visible,
+html[data-theme="dark"] .ai-options button:focus-visible {
+  outline: 2px solid var(--dark-cyan);
+  outline-offset: 2px;
 }
 html[data-theme="dark"] .nav-cta.interactive-cta {
   border: 1.5px solid rgba(90, 215, 244, 0.55);
@@ -4755,6 +4815,7 @@ html[data-theme="dark"] .footer {
   color: #c5d4dd;
   border-top: 1.5px solid rgba(90, 215, 244, 0.34);
 }
+html[data-theme="dark"] .footer h2,
 html[data-theme="dark"] .footer h4,
 html[data-theme="dark"] .footer a:hover,
 html[data-theme="dark"] .footer-contact-link svg {

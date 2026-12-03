@@ -71,7 +71,6 @@ if (
 
 const pageRevealItems = document.querySelectorAll(
   [
-    "main .page-hero .container > *",
     ".proof .proof-item",
     "main .section-head > *",
     "#technologies .technology-tabs",
