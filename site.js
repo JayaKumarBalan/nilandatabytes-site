@@ -25,6 +25,170 @@ if (menu && nav) {
 document
   .querySelectorAll("[data-year]")
   .forEach((el) => (el.textContent = new Date().getFullYear()));
+//Animated counter
+const proofCounters = document.querySelectorAll("[data-count-up]");
+if (
+  proofCounters.length &&
+  !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+) {
+  const animateCounter = (counter) => {
+    const finalText = counter.textContent.trim();
+    const targets = finalText.match(/\d+/g)?.map(Number);
+    if (!targets) return;
+
+    const duration = 1400;
+    const startedAt = performance.now();
+    const update = (now) => {
+      const progress = Math.min((now - startedAt) / duration, 1);
+      const easedProgress = 1 - Math.pow(1 - progress, 3);
+      let index = 0;
+      counter.textContent = finalText.replace(/\d+/g, () =>
+        String(Math.round(targets[index++] * easedProgress)),
+      );
+
+      if (progress < 1) requestAnimationFrame(update);
+    };
+
+    requestAnimationFrame(update);
+  };
+
+  if ("IntersectionObserver" in window) {
+    const counterObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          counterObserver.unobserve(entry.target);
+          animateCounter(entry.target);
+        });
+      },
+      { threshold: 0.5 },
+    );
+    proofCounters.forEach((counter) => counterObserver.observe(counter));
+  } else {
+    proofCounters.forEach(animateCounter);
+  }
+}
+
+const pageRevealItems = document.querySelectorAll(
+  [
+    ".proof .proof-item",
+    "main .section-head > *",
+    "#technologies .technology-tabs",
+    "#technologies .technology-card",
+    "main .grid > .card",
+    "main .service-item",
+    "main .detail-row",
+    "main .split > *",
+    "main .story",
+    ".logos > *",
+    ".quote",
+    ".cta-row > *",
+    "#contact .contact-list",
+    "#contact .form",
+  ].join(","),
+);
+if (
+  pageRevealItems.length &&
+  "IntersectionObserver" in window &&
+  !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+) {
+  const revealIndexes = new Map();
+  pageRevealItems.forEach((item) => {
+    const revealGroup =
+      item.closest(
+        ".technology-panel, .technology-explorer, .page-hero .container, .detail-row, .split, .story, .service-list, .grid, .logos, .section-head, .proof-row, .cta-row, .contact-list, .form, .footer-grid",
+      ) || item.closest("main > section, .footer");
+    const index = revealIndexes.get(revealGroup) || 0;
+    revealIndexes.set(revealGroup, index + 1);
+    item.classList.add("scroll-reveal");
+    if (item.matches(".split > :first-child, .approach-layout > :first-child")) {
+      item.classList.add("reveal-left");
+    } else if (item.matches(".split > :last-child, .approach-layout > :last-child")) {
+      item.classList.add("reveal-right");
+    } else if (item.matches(".technology-card, .logo-card, .proof-item")) {
+      item.classList.add("reveal-scale");
+    }
+    item.style.setProperty(
+      "--scroll-reveal-delay",
+      `${Math.min(index * 55, 440)}ms`,
+    );
+  });
+
+  const pageRevealObserver = new IntersectionObserver(
+    (entries, observer) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-visible");
+        observer.unobserve(entry.target);
+      });
+    },
+    { threshold: 0.12, rootMargin: "0px 0px -4% 0px" },
+  );
+  pageRevealItems.forEach((item) => pageRevealObserver.observe(item));
+}
+
+const siteHeader = document.querySelector(".site-header");
+const prefersReducedMotionGlobal = window.matchMedia(
+  "(prefers-reduced-motion: reduce)",
+);
+{
+  const progressBar = document.createElement("div");
+  progressBar.className = "scroll-progress";
+  progressBar.setAttribute("aria-hidden", "true");
+  document.body.appendChild(progressBar);
+
+  let scrollTicking = false;
+  const updateScrollEffects = () => {
+    scrollTicking = false;
+    const scrollY = Math.max(
+      window.scrollY || 0,
+      document.documentElement.scrollTop || 0,
+      document.body.scrollTop || 0,
+    );
+    if (siteHeader) {
+      siteHeader.classList.toggle("is-scrolled", scrollY > 16);
+    }
+    const docHeight = Math.max(
+      document.documentElement.scrollHeight || 0,
+      document.body.scrollHeight || 0,
+    );
+    const viewHeight =
+      document.documentElement.clientHeight || window.innerHeight || 0;
+    const maxScroll = docHeight - viewHeight;
+    const ratio =
+      maxScroll > 0 ? Math.min(Math.max(scrollY / maxScroll, 0), 1) : 0;
+    const value = ratio.toFixed(4);
+    document.documentElement.style.setProperty("--scroll-progress", value);
+    progressBar.style.transform = `scaleX(${value})`;
+  };
+
+  const scheduleScrollUpdate = () => {
+    if (scrollTicking) return;
+    scrollTicking = true;
+    window.requestAnimationFrame(updateScrollEffects);
+  };
+
+  updateScrollEffects();
+  window.addEventListener("scroll", scheduleScrollUpdate, { passive: true });
+  document.addEventListener("scroll", scheduleScrollUpdate, { passive: true });
+  window.addEventListener("resize", scheduleScrollUpdate, { passive: true });
+  window.addEventListener("load", updateScrollEffects);
+}
+
+if (
+  window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
+  !prefersReducedMotionGlobal.matches
+) {
+  document
+    .querySelectorAll(".card, .story, .technology-card")
+    .forEach((surface) => {
+      surface.addEventListener("pointermove", (event) => {
+        const rect = surface.getBoundingClientRect();
+        surface.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+        surface.style.setProperty("--my", `${event.clientY - rect.top}px`);
+      });
+    });
+}
 
 document
   .querySelectorAll(".tech-mark")
@@ -47,7 +211,12 @@ if (opsCenter) {
   const description = document.querySelector("#opsDescription");
   const kpi = document.querySelector("#opsKpi");
   const kpiLabel = document.querySelector("#opsKpiLabel");
+  const prefersReducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  );
   let selected = opsCenter.querySelector(".ops-service.active");
+  let visibleCapability = selected?.dataset.capability;
+  let dashboardTransition;
 
   const telemetryProfiles = {
     monitoring: [
@@ -83,6 +252,13 @@ if (opsCenter) {
   };
 
   function showCapability(service, commit = false) {
+    const capability = service.dataset.capability;
+    if (capability === visibleCapability) {
+      if (commit) selected = service;
+      return;
+    }
+
+    visibleCapability = capability;
     services.forEach((item) =>
       item.classList.toggle("active", item === service),
     );
@@ -90,20 +266,39 @@ if (opsCenter) {
     description.textContent = service.dataset.description;
     kpi.textContent = service.dataset.kpi;
     kpiLabel.textContent = service.dataset.label;
-    applyTelemetry(service.dataset.capability);
-    updateActivityLine(service.dataset.capability);
-    dashboard.classList.remove("switching");
-    void dashboard.offsetWidth;
-    dashboard.classList.add("switching");
+    applyTelemetry(capability);
+    updateActivityLine(capability);
+    if (
+      !prefersReducedMotion.matches &&
+      typeof dashboard.animate === "function"
+    ) {
+      dashboardTransition?.cancel();
+      dashboardTransition = dashboard.animate(
+        [{ opacity: 0.86 }, { opacity: 1 }],
+        {
+          duration: 180,
+          easing: "ease-out",
+        },
+      );
+      dashboardTransition.onfinish = () => {
+        dashboardTransition = undefined;
+      };
+    }
     if (commit) selected = service;
   }
 
   services.forEach((service) => {
-    service.addEventListener("pointerenter", () => showCapability(service));
+    service.addEventListener("pointerenter", (event) => {
+      if (event.pointerType === "touch") return;
+      showCapability(service);
+    });
     service.addEventListener("focus", () => showCapability(service));
     service.addEventListener("click", () => showCapability(service, true));
   });
-  opsCenter.addEventListener("pointerleave", () => showCapability(selected));
+  opsCenter.addEventListener("pointerleave", (event) => {
+    if (event.pointerType === "touch") return;
+    showCapability(selected);
+  });
   opsCenter.addEventListener("focusout", (event) => {
     if (!opsCenter.contains(event.relatedTarget)) showCapability(selected);
   });
@@ -120,9 +315,6 @@ if (opsCenter) {
   const metricThreeLabel = document.querySelector("#metricThreeLabel");
   const alertsValue = document.querySelector("#alertsValue");
   const alertsChange = document.querySelector("#alertsChange");
-  const prefersReducedMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)",
-  );
   const activityIcon = document.querySelector("#activityIcon");
   const activityCopy = document.querySelector("#activityCopy");
   const activityTitle = document.querySelector("#activityTitle");
@@ -591,4 +783,186 @@ if (aiBriefTrigger && aiDrawer && aiOverlay) {
       first.focus();
     }
   });
+}
+
+// dark theme / light theme 
+const themeToggle = document.querySelector(".theme-toggle");
+const themeMeta = document.querySelector('meta[name="theme-color"]');
+if (themeToggle) {
+  const root = document.documentElement;
+
+  const applyTheme = (theme) => {
+    root.setAttribute("data-theme", theme);
+    if (themeMeta) {
+      themeMeta.setAttribute(
+        "content",
+        theme === "dark" ? "#101518" : "#f4f6f7",
+      );
+    }
+    themeToggle.setAttribute("aria-pressed", String(theme === "dark"));
+    themeToggle.setAttribute(
+      "aria-label",
+      theme === "dark" ? "Switch to light mode" : "Switch to dark mode",
+    );
+  };
+
+  applyTheme(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
+
+  themeToggle.addEventListener("click", () => {
+    const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    root.classList.add("theme-switching");
+    applyTheme(next);
+    void root.offsetHeight;
+    window.requestAnimationFrame(() => {
+      root.classList.remove("theme-switching");
+    });
+    try {
+      localStorage.setItem("nilan-theme", next);
+    } catch (e) {}
+  });
+}
+
+// Mark intro as seen when navigating via logo or visiting subpages so logo clicks never repeat it
+const markIntroSeen = () => {
+  try {
+    sessionStorage.setItem("nilan-intro-seen", "1");
+  } catch (e) {}
+};
+document.querySelectorAll(".brand").forEach((brandLink) => {
+  brandLink.addEventListener("click", markIntroSeen);
+});
+
+// Opening page logo splash with glassmorphism backdrop -> smoothly docks back into header logo on scroll
+const introSplash = document.querySelector("#introSplash");
+if (introSplash) {
+  const root = document.documentElement;
+  const splashLogo = introSplash.querySelector(".intro-splash-logo");
+  const headerLogo = document.querySelector(".site-header .brand img");
+  let dismissed = false;
+  let autoTimer = null;
+
+  const cleanupIntro = () => {
+    window.clearTimeout(autoTimer);
+    markIntroSeen();
+    root.classList.remove("intro-active", "intro-docking");
+    introSplash.hidden = true;
+    window.removeEventListener("scroll", onScrollDismiss);
+    window.removeEventListener("wheel", onWheelDismiss);
+    window.removeEventListener("touchmove", onTouchDismiss);
+    window.removeEventListener("keydown", onKeyDismiss);
+    introSplash.removeEventListener("click", dismissIntro);
+  };
+
+  function dismissIntro() {
+    if (dismissed) return;
+    dismissed = true;
+    window.clearTimeout(autoTimer);
+
+    if (
+      prefersReducedMotionGlobal.matches ||
+      !splashLogo ||
+      !headerLogo ||
+      typeof splashLogo.animate !== "function"
+    ) {
+      cleanupIntro();
+      return;
+    }
+
+    const fromRect = splashLogo.getBoundingClientRect();
+    const toRect = headerLogo.getBoundingClientRect();
+    const dx =
+      toRect.left + toRect.width / 2 - (fromRect.left + fromRect.width / 2);
+    const dy =
+      toRect.top + toRect.height / 2 - (fromRect.top + fromRect.height / 2);
+    const scale = fromRect.width > 0 ? toRect.width / fromRect.width : 0.5;
+
+    root.classList.add("intro-docking");
+    introSplash.classList.add("is-docking");
+
+    const logoAnim = splashLogo.animate(
+      [
+        { transform: "translate3d(0, 0, 0) scale(1)" },
+        { transform: `translate3d(${dx}px, ${dy}px, 0) scale(${scale})` },
+      ],
+      {
+        duration: 620,
+        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+        fill: "forwards",
+      },
+    );
+
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      cleanupIntro();
+    };
+    logoAnim.onfinish = finish;
+    window.setTimeout(finish, 700);
+  }
+
+  function onScrollDismiss() {
+    const y = Math.max(
+      window.scrollY || 0,
+      document.documentElement.scrollTop || 0,
+      document.body.scrollTop || 0,
+    );
+    if (y > 4) dismissIntro();
+  }
+
+  function onWheelDismiss(event) {
+    if (event.deltaY > 0) dismissIntro();
+  }
+
+  let touchStartY = null;
+  introSplash.addEventListener(
+    "touchstart",
+    (event) => {
+      touchStartY = event.touches?.[0]?.clientY ?? null;
+    },
+    { passive: true },
+  );
+
+  function onTouchDismiss(event) {
+    const currentY = event.touches?.[0]?.clientY;
+    if (
+      touchStartY !== null &&
+      typeof currentY === "number" &&
+      touchStartY - currentY > 8
+    ) {
+      dismissIntro();
+    }
+  }
+
+  function onKeyDismiss(event) {
+    if (
+      ["ArrowDown", "PageDown", " ", "Enter", "Escape"].includes(event.key)
+    ) {
+      dismissIntro();
+    }
+  }
+
+  const initialScroll = Math.max(
+    window.scrollY || 0,
+    document.documentElement.scrollTop || 0,
+    document.body.scrollTop || 0,
+  );
+
+  if (
+    !root.classList.contains("intro-active") ||
+    initialScroll > 12 ||
+    window.location.hash
+  ) {
+    cleanupIntro();
+  } else {
+    markIntroSeen();
+    window.addEventListener("scroll", onScrollDismiss, { passive: true });
+    window.addEventListener("wheel", onWheelDismiss, { passive: true });
+    window.addEventListener("touchmove", onTouchDismiss, { passive: true });
+    window.addEventListener("keydown", onKeyDismiss);
+    introSplash.addEventListener("click", dismissIntro);
+    autoTimer = window.setTimeout(dismissIntro, 900);
+  }
+} else {
+  markIntroSeen();
 }

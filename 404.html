@@ -5,16 +5,27 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="robots" content="noindex" />
     <title>Page Not Found | Nilan DataBytes</title>
+    <meta name="theme-color" content="#f4f6f7" />
     <link rel="icon" href="logo.svg" />
+    <script>
+      (function () {
+        var t;
+        try { t = localStorage.getItem("nilan-theme"); } catch (e) {}
+        document.documentElement.setAttribute("data-theme", t === "dark" ? "dark" : "light");
+      })();
+    </script>
     <link rel="stylesheet" href="site.css" />
   </head>
   <body>
-    <main class="page-hero">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <main id="main-content" class="page-hero page-hero--404">
       <div class="container">
-        <p class="eyebrow">404 · Page not found</p>
-        <h1>This page is not in our data stack.</h1>
-        <p class="lead">The address may have changed, or the page may no longer exist.</p>
-        <div class="actions"><a class="btn" href="index.html">Return to homepage</a></div>
+        <div class="error-glass-card">
+          <p class="eyebrow">404 · Page not found</p>
+          <h1>This page is not in our data stack.</h1>
+          <p class="lead">The address may have changed, or the page may no longer exist.</p>
+          <div class="actions"><a class="btn" href="index.html">Return to homepage</a></div>
+        </div>
       </div>
     </main>
   </body>
